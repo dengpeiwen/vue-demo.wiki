@@ -43,7 +43,7 @@ vue-cli是官方的脚手架工具，可以快速搭建项目。
 ### webpack配置
 
 在根目录下新建vue.config.js。
-```
+```js
 const path = require('path');
 
 function resolve(dir) {
@@ -82,7 +82,7 @@ module.exports = {
 `npm install axios --save-dev`
 
 在src/main.js添加
-```
+```js
 import axios from "axios";
 
 Vue.prototype.$http = axios;
@@ -92,7 +92,7 @@ Vue.prototype.$http = axios;
 路由拦截：拦截401和403错误，并跳入登录页。
 
 在main.js里添加
-```
+```js
 axios.interceptors.response.use(
 	response => {
 		return response;
@@ -118,7 +118,7 @@ axios.interceptors.response.use(
 导航守卫：未登录拦截首页加载
 
 在main.vue里添加
-```
+```js
 beforeRouteEnter(to, from, next) {
     axios.get('/api/security/current') //一般为获取用户信息接口
         .then((response) => {
@@ -133,7 +133,7 @@ beforeRouteEnter(to, from, next) {
     },
 ```
 ### vue文件结构
-```
+```vue
 <template>
     <div>
         {{url | capitalize}}
@@ -194,7 +194,7 @@ beforeRouteEnter(to, from, next) {
 双大括号赋值不能用于设置标签属性
 
 绑定变量
-```
+```html
 <span v-bind:title="message"></span>
 ```
 可简写成
