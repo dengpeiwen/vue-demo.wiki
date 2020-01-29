@@ -1,16 +1,16 @@
 ## 环境搭建
 
-### 安装node（node.js v8以上版本）
+### 安装node（node.js v11以上版本）
 
 ### 安装vue
 
-`npm install vue`
+`cnpm install vue`
 
 ### 安装vue-cli
 
 vue-cli是官方的脚手架工具，可以快速搭建项目。
 
-`npm install -g @vue/cli`
+`cnpm install -g @vue/cli`
 
 ### 创建一个项目
 
@@ -26,7 +26,7 @@ vue-cli是官方的脚手架工具，可以快速搭建项目。
 
 `npm run serve`
 
-不一定是serve，我们采用cli3版本，默认serve，cli2默认dev，可自己配置。
+不一定是serve，我们采用cli4版本，默认serve，cli2默认dev，可自己配置。
 
 访问localhost:8080。
 
@@ -198,7 +198,7 @@ beforeRouteEnter(to, from, next) {
 <span v-bind:title="message"></span>
 ```
 可简写成
-```
+```html
 <span :title="message"></span>
 ```
 在一些插件中，有时候为了方便直接赋值，则除了字符串，布尔值和数字都要加上:
@@ -206,11 +206,11 @@ beforeRouteEnter(to, from, next) {
 ### v-on
 
 绑定函数
-```
+```html
 <button v-on:click="reverseMessage"></button>
 ```
 可简写成
-```
+```html
 <button @click="reverseMessage"></button>
 ```
 不再像ng一样有众多的指令，只有一个v-on去绑定各个事件，click，input，change等等。
@@ -218,7 +218,7 @@ beforeRouteEnter(to, from, next) {
 input框有2个事件，input和change，input在输入时触发，change在失焦的时候触发
 
 事件修饰符
-```
+```html
 <!-- 阻止单击事件继续传播 -->
 <a v-on:click.stop="doThis"></a>
 
@@ -250,12 +250,12 @@ input框有2个事件，input和change，input在输入时触发，change在失�
 按键修饰符
 
 在监听键盘事件时，我们经常需要检查常见的键值。Vue 允许为 v-on 在监听键盘事件时添加按键修饰符：
-```
+```html
 <!-- 只有在 `keyCode` 是 13 时调用 `vm.submit()` -->
 <input v-on:keyup.13="submit">
 ```
 记住所有的 keyCode 比较困难，所以 Vue 为最常用的按键提供了别名：
-```
+```html
 <!-- 同上 -->
 <input v-on:keyup.enter="submit">
 
@@ -263,7 +263,7 @@ input框有2个事件，input和change，input在输入时触发，change在失�
 <input @keyup.enter="submit">
 ```
 全部的按键别名：
-```
+```text
 .enter
 .tab
 .delete (捕获“删除”和“退格”键)
@@ -275,12 +275,12 @@ input框有2个事件，input和change，input在输入时触发，change在失�
 .right
 ```
 可以通过全局 config.keyCodes 对象自定义按键修饰符别名：
-```
+```js
 // 可以使用 `v-on:keyup.f1`
 Vue.config.keyCodes.f1 = 112
 ```
 ### v-if,v-else,v-else-if
-```
+```html
 <div v-if="type === 'A'">
   A
 </div>
@@ -303,13 +303,13 @@ Vue.config.keyCodes.f1 = 112
 用法和ng-repeat一致，以下给出几种其他用法
 
 带上索引
-```
+```html
 <ul>
     <li v-for="(item, index) in items"></li>
 </ul>
 ```
 迭代对象
-```
+```html
 <ul id="v-for-object" class="demo">
     <li v-for="value in object">
         {{ value }}
@@ -317,25 +317,25 @@ Vue.config.keyCodes.f1 = 112
 </ul>
 ```
 或者
-```
+```html
 <div v-for="(value, key) in object">
     {{ key }}: {{ value }}
 </div>
 ```
 或者
-```
+```html
 <div v-for="(value, key, index) in object">
     {{ index }}. {{ key }}: {{ value }}
 </div>
 ```
 防止重复渲染,类似ng-repeat后面加上track by $index
-```
+```html
 <div v-for="item in items" :key="item.id">
     <!-- 内容 -->
 </div>
 ```
 和template，v-if一起使用
-```
+```html
 <ul>
     <template v-for="item in items">
         <li>{{ item.msg }}</li>
@@ -350,7 +350,7 @@ Vue.config.keyCodes.f1 = 112
 用法与ng-model基本一致
 
 修饰符
-```
+```html
 <!-- 在“change”时而非“input”时更新 -->
 <input v-model.lazy="msg" >
 <!-- 自动将用户的输入值转为数值类型 -->
@@ -362,7 +362,7 @@ Vue.config.keyCodes.f1 = 112
 ### 自定义组件
 
 自定义组件与angular自定义指令相像
-```
+```vue
 <custom-input
     v-bind:value="searchText"
     v-on:input="searchText = $event"
@@ -384,7 +384,7 @@ Vue.component('custom-input', {
 [查看详细](https://segmentfault.com/a/1190000012996217)
 
 ### 动画
-```
+```vue
 <div id="demo">
     <button v-on:click="show = !show">
         Toggle
@@ -393,7 +393,8 @@ Vue.component('custom-input', {
         <p v-if="show">hello</p>
     </transition>
 </div>
-
+```
+```scss
 .fade-enter-active, .fade-leave-active {
     transition: opacity .5s;
     animation: bounce-in .5s;
@@ -430,7 +431,7 @@ Vue.component('custom-input', {
 ## vuex
 
 vuex是一个状态管理工具
-```
+```js
 const store = new Vuex.Store({
     state: {
         count: 0
@@ -447,7 +448,7 @@ const store = new Vuex.Store({
 全局变量对象
 
 调用变量
-```
+```js
 const Counter = {
     template: `<div>{{ count }}</div>`,
     computed: {
@@ -458,7 +459,7 @@ const Counter = {
 }
 ```
 或者使用辅助函数mapState
-```
+```js
 import { mapState } from 'vuex'
 
 export default {
@@ -485,7 +486,7 @@ computed: mapState([
 ### getter
 
 vuex的计算属性
-```
+```js
 const store = new Vuex.Store({
     state: {
         todos: [
@@ -505,7 +506,7 @@ const store = new Vuex.Store({
 ### Mutation
 
 更改state中的值
-```
+```js
 const store = new Vuex.Store({
     state: {
         count: 1
@@ -528,7 +529,7 @@ const store = new Vuex.Store({
 
 或者使用mapMutations辅助函数(...对象展开运算符)
 
-```
+```js
 import { mapMutations } from 'vuex'
 
 export default {
@@ -555,13 +556,13 @@ Action 提交的是 mutation，而不是直接变更状态。
 Action 可以包含任意异步操作。
 
 调用
-```
+```js
 this.$store.dispatch('xxx')
 ```
 或者同上使用mapActions辅助函数
 
 通常可以用来获取全局的信息，比如获取当前登录用户。
-```
+```js
 export default {
 
 	async getUserInfo({
@@ -578,7 +579,7 @@ async/await,promise等，可以自行了解。在某些逻辑中很好用。
 ### module
 
 可以使用多个store
-```
+```js
 const moduleA = {
   state: { ... },
   mutations: { ... },
@@ -606,16 +607,18 @@ store.state.b // -> moduleB 的状态
 
 页面视图
 
-`<router-view></router-view>`
+```html
+<router-view></router-view>
+```
 
 等价于`ui-view`
 
 跳转
-```
+```html
 <router-link to="/foo">Go to Foo</router-link>
 ```
 或者
-```
+```js
 this.$router.push({
 	path: '/home/purchasePlan/planJournal',
 	query: {
@@ -630,7 +633,7 @@ this.$router.push({
 在跳转中，如果路由设置了name，也可以用name替代path
 
 定义路由
-```
+```js
 import Vue from 'vue'
 import Router from 'vue-router'
 import login from './views/login.vue'
@@ -672,7 +675,7 @@ export default new Router({
 })
 ```
 我们可以在任何组件内通过`this.$router`访问路由器，也可以通过`this.$route`访问当前路由
-```
+```js
 export default {
     computed: {
         username () {
