@@ -631,7 +631,6 @@ Vue.component('custom-input', {
   </div>
 </template>
 ```
-[查看详细](https://segmentfault.com/a/1190000012996217)
 
 ### 动画
 ```vue
