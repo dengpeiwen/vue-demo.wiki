@@ -75,7 +75,6 @@ module.exports = {
     },
 }
 ```
-由于是2个服务，所以需要解决跨域问题
 
 安装axios
 
@@ -102,12 +101,12 @@ axios.interceptors.response.use(
 			switch (error.response.status) {
 				case 401:
 					router.replace({
-						path: '/login',
+						path: '/401',// token失效
 					});
 					break;
 				case 403:
 					router.replace({
-						path: '/login',
+						path: '/403',// 无权限访问
 					});
 					break;
 			}
@@ -126,6 +125,7 @@ beforeRouteEnter(to, from, next) {
                 next(true);
             } else {
                 next(false)
+            // 这里前端推送错误消息
             };
         }, (error) => {
             next(false);
@@ -144,7 +144,20 @@ beforeRouteEnter(to, from, next) {
 <script>
     export default {
         name: "demo", //只有作为组件选项时起作用
+        components: {},// 引用组件声明
+        props: { 
+            // 父组件传参定义
+            dataset: {
+                // 传参类型
+                type: [Object, Array],
+                // 默认传参
+                default: function() {
+                    return [];
+                },
+            }
+        },
         computed: mapState([]),//计算属性
+        mixins: [mixin],// 混入
         data() { //定义变量
             return {
                 url: "api/demo",
@@ -153,12 +166,6 @@ beforeRouteEnter(to, from, next) {
         },
         filters: {
             capitalize: function (value) {
-            }
-        }
-        watch: {
-            // 如果 `url` 发生改变，这个函数就会运行
-            url: function (new, old) {
-                this.loadData();
             }
         },
         created() { //在页面dom结构创建之前执行
@@ -181,11 +188,73 @@ beforeRouteEnter(to, from, next) {
             dataChange() {
 
             }
-        }
+        },
+        watch: {
+            // 如果 `url` 发生改变，这个函数就会运行
+            url: function (new, old) {
+                this.loadData();
+            }
+        },
     }
 </script>
 <style>
 </style>
+```
+### vue明明规范
+ views 文件夹下面是由 以页面为单位的 vue 文件 或者 模块文件夹 组成的，放在 src 目录之下，与 components、assets 同级。
+ views 下的文件夹命名:
+ ```text
+1.views 下面的文件夹代表着模块的名字
+2.由名词组成（car、order、cart）
+3.单词只能有一个（good: car order cart）（bad: carInfo carpage）
+4.尽量是名词（good: car）（bad: greet good）
+5.以小写开头（good: car）（bad: Car）
+ ```
+views 下的 vue 文件命名:
+```text
+1.views 下面的 vue 文件代表着页面的名字
+2.放在模块文件夹之下，尽量是名词
+3.大写开头，开头的单词就是所属模块名字（CarDetail、CarEdit、CarList）
+4.名字至少两个单词（good: CarDetail）（bad: Car）
+5.常用结尾单词有（Detail、Edit、List、Info、Report）
+6.以 Item 结尾的代表着组件（CarListItem、CarInfoItem）
+```
+Vue 组件的命名:
+```text
+1.组件名必须避免使用Vue保留标签名（包括HTML标签和Vue内部标签）,应该始终是多个单词,且必须使用pascal命名法，如TodoItem
+2.引用组件时禁止使用别名，组件文件和组件使用相同的名字
+3.基础组件名:应用特定样式和约定的基础组件 (也就是展示类的、无逻辑的或无状态的组件) 应该全部以一个特定的前缀开头，比如 VButton,VTable
+4.单例组件名:只应该拥有单个活跃实例的组件应该以 The 前缀命名，以示其唯一性，比如 TheHeader,TheSidebar
+5.紧密耦合的组件名:和父组件紧密耦合的子组件应该以父组件名作为前缀命名
+6.组件标签使用 kebab-case 命名如VButton使用 {{buttonHtml}}
+```
+Vue 项目中的其他命名规则:
+```text
+1.Store 中的Module 使用 camel 命名
+2.Store 中的Mutation 使用全部大写的下划线命名法(常量命名法则)
+3.Store 中的state/getters/action 使用 camel 命名
+4.prop 的定义应该尽量详细，至少需要指定其类型
+5.在声明 prop 的时候，其命名应该始终使用 camelCase，而在模板和 JSX 中应该始终使用 kebab-case
+6.总是用 key 配合 v-for
+7.永远不要把 v-if 和 v-for 同时用在同一个元素上
+8.前端路由路径使用全小写命名法
+```
+
+JS变量命名:
+```text
+1.变量名、参数名、函数名、方法/属性、命名空间：必须使用camel命名法
+2.私有（保护）成员：必须以下划线_开头
+3.常量名、枚举的属性：必须使用全部大写的下划线命名法，如IS_DEBUG_ENABLED
+4.类名、枚举名：必须使用pascal命名法(ts暂时不涉及)
+5.语义：命名同时还需要关注语义，如：变量名应当使用名词，boolean类型的应当使用is、has等起头,表示其类型
+```
+CSS变量命名:
+```text
+1.css 文件名必须使用小写字母
+2.选择器必须单词全字母小写,多个单词情况下使用中划线分割
+3.class选择器必须代表相应模块或部件的内容或功能，不得以样式信息进行命名
+4.id 选择器必须保证页面唯一
+5.同一页面，应避免使用相同的 name 与 id
 ```
 ## vue语法
 
@@ -213,7 +282,6 @@ beforeRouteEnter(to, from, next) {
 ```html
 <button @click="reverseMessage"></button>
 ```
-不再像ng一样有众多的指令，只有一个v-on去绑定各个事件，click，input，change等等。
 
 input框有2个事件，input和change，input在输入时触发，change在失焦的时候触发
 
@@ -223,6 +291,7 @@ input框有2个事件，input和change，input在输入时触发，change在失�
 <a v-on:click.stop="doThis"></a>
 
 <!-- 提交事件不再重载页面 -->
+<!-- prevent 拦截默认事件 -->
 <form v-on:submit.prevent="onSubmit"></form>
 
 <!-- 修饰符可以串联 -->
@@ -230,6 +299,9 @@ input框有2个事件，input和change，input在输入时触发，change在失�
 
 <!-- 只有修饰符 -->
 <form v-on:submit.prevent></form>
+
+<!-- 只有修饰符 -->
+.native
 
 <!-- 添加事件监听器时使用事件捕获模式 -->
 <!-- 即元素自身触发的事件先在此处处理，然后才交由内部元素进行处理 -->
@@ -274,11 +346,38 @@ input框有2个事件，input和change，input在输入时触发，change在失�
 .left
 .right
 ```
+系统修饰符(使用时请注意操作系统)
+```
+.ctrl
+.alt
+.shift
+.meta
+```
+.exact 修饰符
+exact 修饰符允许你控制由精确的系统修饰符组合触发的事件。
+
+```html
+<!-- 即使 Alt 或 Shift 被一同按下时也会触发 -->
+<button @click.ctrl="onClick">A</button>
+
+<!-- 有且只有 Ctrl 被按下的时候才触发 -->
+<button @click.ctrl.exact="onCtrlClick">A</button>
+
+<!-- 没有任何系统修饰符被按下的时候才触发 -->
+<button @click.exact="onClick">A</button>
+```
+
+鼠标修饰符
+```
+.left
+.right
+.middle
+```
+有些按键（`.esc`以及所有的方向键）在IE9中有不同`key`,如果想支持IE9内置别名应该是首选
 可以通过全局 config.keyCodes 对象自定义按键修饰符别名：
 ```js
 // 可以使用 `v-on:keyup.f1`
 Vue.config.keyCodes.f1 = 112
-```
 ### v-if,v-else,v-else-if
 ```html
 <div v-if="type === 'A'">
@@ -295,12 +394,9 @@ Vue.config.keyCodes.f1 = 112
 </div>
 ```
 ### v-show
-
-用法大致一样，可参照ng-if和ng-show，但这里推荐使用v-if，因为它并没有作用域的问题，而v-show只是简单的切换dom的display属性，渲染页面会造成闪烁。
+这里推荐使用v-if，因为它并没有作用域的问题，而v-show只是简单的切换dom的display属性，渲染页面会造成闪烁。
 
 ### v-for
-
-用法和ng-repeat一致，以下给出几种其他用法
 
 带上索引
 ```html
@@ -377,10 +473,164 @@ Vue.component('custom-input', {
     `
 })
 ```
-插槽
+ ###插槽
+从模板种类的角度来分，其实都可以分为`非插槽模板`和`插槽模板`两大类。
+非插槽模板指的是html模板，指的是`div、span、ul、table`这些，非插槽模板的显示与隐藏以及怎样显示由插件自身控制；`插槽模板是slot，它是一个空壳子，因为它显示与隐藏以及最后用什么样的html模板显示由父组件控制。但是插槽显示的位置确由子组件自身决定，slot写在组件template的哪块，父组件传过来的模板将来就显示在哪块`。
 
-类似ng-translate
+#### 单个插槽|默认插槽|匿名插槽
+首先是单个插槽，单个插槽是vue的官方叫法，但是其实也可以叫它默认插槽，或者与具名插槽相对，我们可以叫它匿名插槽。因为它不用设置name属性。
+例：
+子组件
+```html
+<template>
+    <div class="child">
+        <h3>这里是子组件</h3>
+        <!-- 子组件控制显示位置 -->
+        <slot></slot>
+    </div>
+</template>
+```
+父组件
+```html
+<template>
+    <div class="father">
+        <h3>这里是父组件</h3>
+        <child>
+            <!-- 父组件控制显示内容 -->
+            <div class="tmpl">
+              <span>菜单1</span>
+              <span>菜单2</span>
+              <span>菜单3</span>
+              <span>菜单4</span>
+              <span>菜单5</span>
+              <span>菜单6</span>
+            </div>
+        </child>
+    </div>
+</template>
 
+```
+
+
+
+#### 具名插槽
+匿名插槽没有name属性，所以是匿名插槽，那么，插槽加了name属性，就变成了具名插槽。具名插槽可以在一个组件中出现N次。出现在不同的位置。下面的例子，就是一个有两个具名插槽和单个插槽的组件，这三个插槽被父组件用同一套css样式显示了出来，不同的是内容上略有区别。
+子组件：
+```html
+<template>
+  <div class="child">
+    // 具名插槽
+    <slot name="up"></slot>
+    <h3>这里是子组件</h3>
+    // 具名插槽
+    <slot name="down"></slot>
+    // 匿名插槽
+    <slot></slot>
+  </div>
+</template>
+```
+父组件：
+```html
+<template>
+  <div class="father">
+    <h3>这里是父组件</h3>
+    <child>
+      <div class="tmpl" slot="up">
+        <span>菜单1</span>
+        <span>菜单2</span>
+        <span>菜单3</span>
+        <span>菜单4</span>
+        <span>菜单5</span>
+        <span>菜单6</span>
+      </div>
+      <div class="tmpl" slot="down">
+        <span>菜单-1</span>
+        <span>菜单-2</span>
+        <span>菜单-3</span>
+        <span>菜单-4</span>
+        <span>菜单-5</span>
+        <span>菜单-6</span>
+      </div>
+      <div class="tmpl">
+        <span>菜单->1</span>
+        <span>菜单->2</span>
+        <span>菜单->3</span>
+        <span>菜单->4</span>
+        <span>菜单->5</span>
+        <span>菜单->6</span>
+      </div>
+    </child>
+  </div>
+</template>
+```
+#### 作用域插槽 | 带数据的插槽
+最后，就是我们的作用域插槽。这个稍微难理解一点。官方叫它作用域插槽，实际上，对比前面两种插槽，我们可以叫它带数据的插槽。什么意思呢，就是前面两种，都是在组件的template里面写
+```html
+匿名插槽
+<slot></slot>
+具名插槽
+<slot name="up"></slot>
+```
+但是`作用域插槽要求，在slot上面绑定数据`。也就是你得写成大概下面这个样子。
+
+子组件
+```vue
+<template>
+   <div class="child">
+ 
+     <h3>这里是子组件</h3>
+     // 作用域插槽
+     <slot  :data="data"></slot>
+   </div>
+ </template>
+ 
+  export default {
+     data: function(){
+       return {
+         data: ['zhangsan','lisi','wanwu','zhaoliu','tianqi','xiaoba']
+       }
+     }
+ }
+```
+```vue
+<template>
+  <div class="father">
+    <h3>这里是父组件</h3>
+    <!--第一次使用：用flex展示数据-->
+    <child>
+      <template slot-scope="user">
+        <div class="tmpl">
+          <span v-for="item in user.data">{{item}}</span>
+        </div>
+      </template>
+
+    </child>
+
+    <!--第二次使用：用列表展示数据-->
+    <child>
+      <template slot-scope="user">
+        <ul>
+          <li v-for="item in user.data">{{item}}</li>
+        </ul>
+      </template>
+
+    </child>
+
+    <!--第三次使用：直接显示数据-->
+    <child>
+      <template slot-scope="user">
+       {{user.data}}
+      </template>
+
+    </child>
+
+    <!--第四次使用：不使用其提供的数据, 作用域插槽退变成匿名插槽-->
+    <child>
+      我就是模板
+    </child>
+  </div>
+</template>
+```
 [查看详细](https://segmentfault.com/a/1190000012996217)
 
 ### 动画
